@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Approve Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="container">
+    <h2>📱 Device Verification</h2>
+    <p id="status">Waiting for user verification...</p>
+    <button onclick="approve()">🔒 Verify Identity</button>
+  </div>
+
+  <script>
+    const API = "http://127.0.0.1:8000";
+
+    const params = new URLSearchParams(window.location.search);
+    const challenge = params.get("challenge");
+
+    async function approve() {
+      document.getElementById("status").innerText = "Verifying (Biometric Simulation)...";
+
+      setTimeout(async () => {
+        await fetch(`${API}/approve?challenge=${challenge}`, {
+          method: "POST"
+        });
+
+        document.getElementById("status").innerText = "✅ Authentication Successful";
+      }, 1500);
+    }
+  </script>
+</body>
+
+</html>

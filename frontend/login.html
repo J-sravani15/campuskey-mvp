@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>CampusKey Login</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+</head>
+
+<body>
+  <div class="container">
+    <h2>🔐 CampusKey</h2>
+    <input id="campusId" placeholder="Enter Campus ID">
+    <button onclick="generateQR()">Login Securely</button>
+
+    <canvas id="qrCanvas"></canvas>
+    <p id="status"></p>
+  </div>
+
+  <script>
+    const API = "http://127.0.0.1:8000";
+
+    async function generateQR() {
+      let campusId = document.getElementById("campusId").value;
+
+      let res = await fetch(`${API}/generate_qr?campus_id=${campusId}`, {
+        method: "POST"
+      });
+
+      let data = await res.json();
+      console.log(data.qr_url);
+
+      QRCode.toCanvas(document.getElementById("qrCanvas"), data.qr_url);
+
+      document.getElementById("status").innerText = "Scan QR using your mobile device";
+
+      checkStatus(data.challenge);
+    }
+
+    async function checkStatus(challenge) {
+      let interval = setInterval(async () => {
+        let res = await fetch(`${API}/status?challenge=${challenge}`);
+        let data = await res.json();
+
+        if (data.status === "success") {
+          clearInterval(interval);
+          window.location.href = "dashboard.html";
+        }
+      }, 2000);
+    }
+  </script>
+</body>
+
+</html>
